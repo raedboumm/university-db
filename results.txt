@@ -1,0 +1,83 @@
+
+=== 01-schema.sql ===
+
+=== 02-seed.sql ===
+
+=== 03-queries.sql ===
+
+-- Step 4: queries
+
+-- 1. All students enrolled in "Database Systems"
+SELECT s.student_id, s.name, s.email, e.grade
+FROM students s
+JOIN enrollments e ON e.student_id = s.student_id
+JOIN courses c     ON c.course_id = e.course_id
+WHERE c.title = 'Database Systems';
+┌─────────┬────────────┬────────────────────┬───────────────────────────────────┬───────┐
+│ (index) │ student_id │ name               │ email                             │ grade │
+├─────────┼────────────┼────────────────────┼───────────────────────────────────┼───────┤
+│ 0       │ 1          │ 'Amira Ben Salah'  │ 'amira.bensalah@university.edu'   │ 'A'   │
+│ 1       │ 2          │ 'Youssef Trabelsi' │ 'youssef.trabelsi@university.edu' │ 'B'   │
+│ 2       │ 3          │ 'Sara Haddad'      │ 'sara.haddad@university.edu'      │ 'C'   │
+└─────────┴────────────┴────────────────────┴───────────────────────────────────┴───────┘
+
+-- 2. All courses with the name of their instructor (LEFT JOIN keeps courses with no instructor)
+SELECT c.course_id, c.title, c.credits, i.name AS instructor, i.department
+FROM courses c
+LEFT JOIN instructors i ON i.instructor_id = c.instructor_id;
+┌─────────┬───────────┬─────────────────────┬─────────┬───────────────────────┬────────────────────┐
+│ (index) │ course_id │ title               │ credits │ instructor            │ department         │
+├─────────┼───────────┼─────────────────────┼─────────┼───────────────────────┼────────────────────┤
+│ 0       │ 1         │ 'Database Systems'  │ 4       │ 'Dr. Leila Mansour'   │ 'Computer Science' │
+│ 1       │ 2         │ 'Linear Algebra'    │ 3       │ 'Dr. Omar Gharbi'     │ 'Mathematics'      │
+│ 2       │ 3         │ 'Quantum Mechanics' │ 5       │ 'Dr. Nadia Ferchichi' │ 'Physics'          │
+└─────────┴───────────┴─────────────────────┴─────────┴───────────────────────┴────────────────────┘
+
+-- 3. Students not enrolled in any course
+SELECT s.student_id, s.name, s.email
+FROM students s
+LEFT JOIN enrollments e ON e.student_id = s.student_id
+WHERE e.student_id IS NULL;
+┌─────────┬────────────┬────────────────┬───────────────────────────────┐
+│ (index) │ student_id │ name           │ email                         │
+├─────────┼────────────┼────────────────┼───────────────────────────────┤
+│ 0       │ 4          │ 'Karim Jlassi' │ 'karim.jlassi@university.edu' │
+└─────────┴────────────┴────────────────┴───────────────────────────────┘
+
+-- 4. Update a student's email address
+UPDATE students
+SET email = 'amira.b.salah@university.edu'
+WHERE student_id = 1;
+-> 1 row(s) affected
+
+SELECT student_id, name, email FROM students WHERE student_id = 1;
+┌─────────┬────────────┬───────────────────┬────────────────────────────────┐
+│ (index) │ student_id │ name              │ email                          │
+├─────────┼────────────┼───────────────────┼────────────────────────────────┤
+│ 0       │ 1          │ 'Amira Ben Salah' │ 'amira.b.salah@university.edu' │
+└─────────┴────────────┴───────────────────┴────────────────────────────────┘
+
+-- 5. Delete a course by its ID (its enrollments are removed too, via ON DELETE CASCADE)
+DELETE FROM courses
+WHERE course_id = 3;
+-> 1 row(s) affected
+
+SELECT course_id, title FROM courses;
+┌─────────┬───────────┬────────────────────┐
+│ (index) │ course_id │ title              │
+├─────────┼───────────┼────────────────────┤
+│ 0       │ 1         │ 'Database Systems' │
+│ 1       │ 2         │ 'Linear Algebra'   │
+└─────────┴───────────┴────────────────────┘
+
+SELECT student_id, course_id, grade FROM enrollments;
+┌─────────┬────────────┬───────────┬───────┐
+│ (index) │ student_id │ course_id │ grade │
+├─────────┼────────────┼───────────┼───────┤
+│ 0       │ 1          │ 1         │ 'A'   │
+│ 1       │ 2          │ 1         │ 'B'   │
+│ 2       │ 2          │ 2         │ null  │
+│ 3       │ 3          │ 1         │ 'C'   │
+└─────────┴────────────┴───────────┴───────┘
+
+Schema and sample data loaded, 20 statements run.

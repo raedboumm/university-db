@@ -1,0 +1,17 @@
+{
+  "name": "university-db",
+  "version": "1.0.0",
+  "description": "University database: normalized MySQL schema, sample data and queries",
+  "scripts": {
+    "test": "node run.js --check",
+    "start": "node run.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "mysql-memory-server": "^1.18.0",
+    "mysql2": "^3.26.6"
+  }
+}
